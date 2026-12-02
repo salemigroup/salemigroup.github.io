@@ -4,7 +4,7 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
-  /** Link-preview image (og:image), a 1200x630 image under public/, e.g. '/images/foo.jpg'. */
+  /** Link-preview image (og:image; defaults to the group logo), a 1200x630 image under public/, e.g. '/images/foo.jpg'. */
   image?: string;
   imageAlt?: string;
 }
@@ -12,8 +12,8 @@ interface Props {
 const {
   title = 'Salemi Group',
   description = 'CAL-Pathfinder searches for ultralight dark matter — axions and axion-like particles — using quantum-limited electromagnetic receivers at UC Berkeley.',
-  image,
-  imageAlt,
+  image = '/images/salemi_group_share.jpg',
+  imageAlt = 'Salemi group logo: a cartoon rat looking up at swirls of dark matter',
 } = Astro.props;
 
 const pageTitle = title === 'Salemi Group' ? title : `${title} | Salemi Group`;
