@@ -1,184 +1,456 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const img = (name) => `${base}/images/${name}`;
 
+// Sources, in order of first use on the page. `key` is used by inline links
+// (src.<key>) and by [cite:<key>] markers in the hotspot descriptions.
 const citations = [
+  {
+    key: 'bfrs2025',
+    html: 'J. N. Benabou, K. Fraser, M. Reig, B. R. Safdi, "String theory and grand unification suggest a submicroelectronvolt QCD axion," <em>Phys. Rev. D</em> <strong>112</strong>, 066003 (2025)',
+    href: 'https://arxiv.org/abs/2505.15884',
+    label: 'arXiv:2505.15884',
+  },
+  {
+    key: 'bdrs2026',
+    html: 'J. N. Benabou, G. A. Dainelli, M. Reig, B. R. Safdi, "Heterotic String Theory Suggests a QCD Axion Near 0.5 neV," preprint (2026)',
+    href: 'https://arxiv.org/abs/2605.04142',
+    label: 'arXiv:2605.04142',
+  },
+  {
+    key: 'sw2006',
+    html: 'P. Svrcek, E. Witten, "Axions in String Theory," <em>JHEP</em> <strong>06</strong>, 051 (2006)',
+    href: 'https://arxiv.org/abs/hep-th/0605206',
+    label: 'arXiv:hep-th/0605206',
+  },
+  {
+    key: 'kst2016',
+    html: 'Y. Kahn, B. R. Safdi, J. Thaler, "Broadband and Resonant Approaches to Axion Dark Matter Detection," <em>Phys. Rev. Lett.</em> <strong>117</strong>, 141801 (2016)',
+    href: 'https://arxiv.org/abs/1602.01086',
+    label: 'arXiv:1602.01086',
+  },
+  {
+    key: 'abra2019',
+    html: 'J. L. Ouellet et al., "First Results from ABRACADABRA-10 cm: A Search for Sub-&mu;eV Axion Dark Matter," <em>Phys. Rev. Lett.</em> <strong>122</strong>, 121802 (2019)',
+    href: 'https://arxiv.org/abs/1810.12257',
+    label: 'arXiv:1810.12257',
+  },
+  {
+    key: 'abra2021',
+    html: 'C. P. Salemi et al., "Search for Low-Mass Axion Dark Matter with ABRACADABRA-10 cm," <em>Phys. Rev. Lett.</em> <strong>127</strong>, 081801 (2021)',
+    href: 'https://arxiv.org/abs/2102.06722',
+    label: 'arXiv:2102.06722',
+  },
   {
     key: 'ankel2025',
     html: 'V. Ankel et al., "Noise limits for dc SQUID readout of high-<em>Q</em> resonators below 300 MHz," <em>J. Appl. Phys.</em> <strong>138</strong>, 094505 (2025)',
-    doi: 'https://doi.org/10.1063/5.0280831',
-    doiLabel: '10.1063/5.0280831',
+    href: 'https://doi.org/10.1063/5.0280831',
+    label: 'doi:10.1063/5.0280831',
+  },
+  {
+    key: 'puranam2026',
+    html: 'S. Puranam, "The CAL-Pathfinder Axion Detector," talk at CPAD 2026, University of Washington, Seattle, October 21, 2026',
+    href: 'https://indico.global/event/17230/contributions/170455/',
+    label: 'indico.global/event/17230',
+  },
+];
+const src = Object.fromEntries(citations.map((c) => [c.key, c.href]));
+const citeKeys = citations.map((c) => c.key);
+const citeNum = Object.fromEntries(citeKeys.map((k, i) => [k, i + 1]));
+
+// Photos: resized copies without metadata (tools/make_photos.py); the originals are not used here.
+const photos = [
+  {
+    file: 'coax_assembly1',
+    alt: 'Two group members in gloves fitting the conical top onto the coaxial pickup on a lab bench',
+    caption: 'Assembling the coaxial pickup.',
+  },
+  {
+    file: 'coax_precoating',
+    alt: 'The assembled coaxial pickup, bare stainless steel, standing on a lab table',
+    caption: 'Coaxial pickup before the copper coating was applied.',
+  },
+  {
+    file: 'tuner_assembly',
+    alt: 'Prototype tunable capacitor, a metal cylinder held in an aluminum frame below a motor-driven lead screw',
+    caption: 'Tunable capacitor test stand.',
+  },
+  {
+    file: 'cryoamp',
+    alt: 'Small cryogenic RF amplifier with coaxial connectors mounted on a slotted copper bracket',
+    caption: 'Cryogenic RF amplifier that follows the SQUIDs (not pictured).',
+  },
+];
+
+// The three panels of the mechanism figure.
+const mech = [
+  {
+    file: 'calpf_mechanism_1.svg',
+    alt: 'Cutaway solenoid magnet with vertical field lines and, between them, dashed gold arrows for the axion effective current along the field.',
+  },
+  {
+    file: 'calpf_mechanism_2.svg',
+    alt: 'Cutaway coaxial pickup, two nested copper cylinders inside the magnet bore, with gold loops of oscillating magnetic field circling the axis in the gap between the cylinders.',
+  },
+  {
+    file: 'calpf_mechanism_3.svg',
+    alt: 'Circuit with the pickup, a tunable capacitor and SQUID amplifiers, cooled to about 20 mK, above a sketch of the resonance being stepped in frequency near 120 MHz onto the expected axion signal.',
+  },
+];
+
+// The interactive drawing and its components, top to bottom. left/top are the ring positions
+// in the drawing, in percent (figures/mechanism/calpf_cutaway_hotspots.json).
+const cutaway = { file: 'calpf_cutaway_simple.svg', w: 1000, h: 1542 };
+const parts = [
+  {
+    label: 'Tunable capacitor', left: 66.8, top: 11.6,
+    photo: 'calpf_tuner_assembly_480.jpg', w: 480, h: 638,
+    photoAlt: 'Prototype tunable capacitor on its test stand',
+    desc: 'The tunable capacitor forms the capacitive component of the LC circuit. It is a coaxial capacitor whose effective length can be adjusted during operation to tune over different capacitance values. The photo shows a prototype on its test stand.',
+  },
+  {
+    label: 'Cryogenic system', left: 66.8, top: 20.6,
+    desc: 'CAL-Pathfinder is housed in a Bluefors LD400 dilution refrigerator. The targeted operating temperature is 20 mK.',
+  },
+  {
+    label: 'SQUIDs', left: 66.8, top: 29.3,
+    desc: 'The amplifier chain follows the design of Ankel et al.[cite:ankel2025]: a first-stage single DC SQUID, a strongly coupled second-stage SQUID array, and a cryogenic follow-on RF amplifier.',
+  },
+  {
+    label: 'Low-field box', left: 66.8, top: 37.5,
+    desc: 'The SQUIDs will reside in a shielded box, above the magnet, that is designed to reduce the fringe fields. The box will consist of a combination of shielding materials and cancellation coils. The tunable capacitor passes beside the SQUIDs.',
+  },
+  {
+    label: 'Coaxial pickup', left: 66.8, top: 58.4,
+    photo: 'calpf_coax_precoating_480.jpg', w: 480, h: 638,
+    photoAlt: 'The coaxial pickup before the copper coating was applied',
+    desc: 'The axion signal acts as an effective current source and induces a current on the walls of the coaxial pickup. The pickup is the inductive component of the LC circuit. The pickup structure is made of copper-coated stainless steel; the photo shows it before coating.',
+  },
+  {
+    label: 'Magnet', left: 66.8, top: 77.0,
+    photo: 'calpf_cal_magnet_480.jpg', w: 480, h: 740,
+    photoAlt: 'The 9 T superconducting solenoid magnet in its housing on a lab bench',
+    desc: 'CAL-Pathfinder uses a 9 T superconducting solenoid magnet. The magnet is thermalized at 4 K. The coaxial pickup sits in its bore, where the field points along the axis.',
+  },
+];
+// Text for the no-JavaScript list: citation markers become [n]; remarks about the photos are dropped.
+const plain = (d) =>
+  d
+    .replace(/\[cite:([^\]]+)\]/g, (_, k) => (citeNum[k] ? ` [${citeNum[k]}]` : ''))
+    .replace(/ The photo shows[^.]*\./g, '')
+    .replace(/; the photo shows[^.]*/g, '');
+
+// DMRadio partner institutions, alphabetical; each links to the DMRadio PI there.
+const dmradioSites = [
+  { name: 'the Max Planck Institute for Physics', href: 'https://www.mpg.de/26820539/physics-winslow' },
+  { name: 'Princeton University', href: 'https://phy.princeton.edu/people/saptarshi-chaudhuri' },
+  { name: 'SLAC National Accelerator Laboratory', href: 'http://chelseabartram.com/' },
+  { name: 'Stanford University', href: 'https://physics.stanford.edu/people/kent-irwin' },
+  { name: 'the University of Wisconsin–Madison', href: 'https://www.physics.wisc.edu/directory/foster-joshua/' },
+];
+
+const team = [
+  {
+    group: 'Faculty',
+    people: [
+      ['Chiara Salemi', 'Physics, UC Berkeley'],
+      ['Karl van Bibber', 'Nuclear Engineering, UC Berkeley'],
+      ['John Clarke', 'Physics, UC Berkeley'],
+      ['Ben Safdi', 'Physics, UC Berkeley'],
+    ],
+  },
+  {
+    group: 'Researchers and students',
+    people: [
+      ['Erin Engelhardt', 'LBNL postdoc'],
+      ['Shreya Puranam', 'UC Berkeley Ph.D. student'],
+      ['Penelope Quassolo', 'UC Berkeley Ph.D. student'],
+      ['Ariyan Jazaeri', 'UC Berkeley undergraduate'],
+      ['Gabriella Bensadoun', 'LBNL SULI intern'],
+      ['Ajla Trumic', 'UC Berkeley undergraduate'],
+      ['Evan Melgar', 'UC Berkeley undergraduate'],
+    ],
+  },
+  {
+    group: 'LBNL Superconducting Magnets group',
+    people: [['Giorgio Vallone'], ['Paolo Ferracin'], ['Soren Prestemon'], ['Lucas Brouwer']],
+  },
+  {
+    group: 'Alumni',
+    people: [
+      ['Aarav Sindhwad', 'undergraduate, now graduate student at Yale'],
+      ['Celeste Virador', 'rotation graduate student'],
+      ['Tabitha Esposito', 'undergraduate'],
+      ['Grayson Peters', 'undergraduate'],
+    ],
   },
 ];
 ---
 
 <Layout
   title="CAL-Pathfinder"
-  description="How the CAL DMRadio experiment works: solenoidal LC resonator, SQUID amplifiers, and quantum-limited axion searches."
+  description="CAL-Pathfinder is a lumped-element search for axion dark matter at UC Berkeley: a 9 T solenoid, a coaxial pickup, a tunable LC resonator, and SQUID readout."
+  image="/images/calpf_logo_600.png"
+  imageAlt="CAL-Pathfinder logo: a radio with CAL on its display, picking up waves and swirls of dark matter, with the words a DMRadio experiment"
 >
 
-  <!-- Page header -->
-  <section class="page-header">
+  <!-- Page header and lead -->
+  <section class="page-header cp-header">
     <div class="container">
       <h1>CAL-Pathfinder</h1>
-    </div>
-  </section>
-
-  <!-- What is DMRadio 
-  <section class="section">
-    <div class="container">
-      <div class="two-col-60">
-        <div>
-          <h2 style="margin-bottom:1.25rem;">What is DMRadio?</h2>
-          <p style="margin-bottom:1.25rem;">
-            DMRadio is a resonant search for axion dark matter in the sub-&mu;eV mass range. In a strong static magnetic field, the axion-photon coupling modifies Maxwell's equations and produces a tiny effective oscillating current, which DMRadio detects with a coaxial inductive pickup coupled to a tunable LC resonator and a DC SQUID readout chain. Because the targeted axion masses correspond to wavelengths much larger than the detector, the apparatus operates in the lumped-element regime rather than as a conventional cavity haloscope.
-          </p>
-          <p style="margin-bottom:0;">
-            Resonant tuning enhances the axion-induced response at a chosen frequency, and scanning that resonance over time allows the experiment to probe a range of possible axion masses. Achieving sensitivity to such weak signals requires high quality factor, careful control of parasitic modes and detector losses, cryogenic operation near 20 mK, and low-noise SQUID amplification.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
--->
-
-  <hr class="divider">
-
-  <!-- What is CAL-Pathfinder -->
-  <section class="section">
-    <div class="container">
-      <div class="two-col-60">
-        <div>
-          <h2 style="margin-bottom:1.25rem;">CAL-Pathfinder</h2>
-          <p style="margin-bottom:1.25rem;">
-            Cal Axion LC (CAL-Pathfinder) is a lumped-element detector searching for axions in the 0.45 - 0.55 μeV mass range, corresponding to frequencies around 100 MHz. CAL-Pathfinder will not only be sensitive to an unexplored range of axion masses, but will also serve as a testbed for experimental techniques required for future, more sensitive lumped-element detectors. The experiment will demonstrate the feasability of the solenoid magnet geometry and be a platform for testing SQUID amplifiers designed to operated at these frequencies.
-          </p>
-        </div>
-        <figure style="margin:0;">
-          <img
-            src={`${base}/images/coax_assembly1.jpg`}
-            alt="Coaxial pickup assembly"
-            style="width:100%;border-radius:0.5rem;"
-          />
-          <figcaption style="font-size:0.85rem;color:var(--gray-600);margin-top:0.4rem;">Coaxial pickup assembly. The inductive pickup hangs from the mixing chamber of the dilution refrigerator and sits within the magnet bore.</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <hr class="divider">
-
-  <!-- How Lumped-Element Works -->
-  <section class="section">
-    <div class="container">
-      <h2 style="margin-bottom:1.25rem;">Detection Principle</h2>
-      <p style="margin-bottom:2rem;max-width:800px;">
-        CAL-Pathfinder relies on the lumped-element technique for axion detection. A 9 T solenoidal superconducting magnet is attached to a Bluefors LD400 dilution refrigerator. An inductive, coaxial pickup hangs off the mixing chamber of the dilution fridge and resides within the bore of the magnet. Attached to the pickup is a tunable capacitor. Axion interactions with the magnetic field induce a current on the surface of the pickup. These induced currents travel through the LC circuit formed by the pickup and capacitor and are read out by a DC SQUID amplifier chain. The pickup, capacitor, and SQUID amplifiers all operate at temperatures near 20 mK.
+      <p class="desc">
+        CAL-Pathfinder is a lumped-element detector designed to search for axion dark matter in the 0.45 to 0.55&nbsp;&mu;eV mass range, at frequencies near 120&nbsp;MHz. It is under construction at UC Berkeley and will be operational in 2027. The detector could discover axions in previously uncharted parameter space, and it will serve as a stepping stone to larger designs that will be sensitive to QCD axions in the mass range predicted from string theory.
       </p>
-      <div class="three-photo-grid">
-        <figure style="margin:0;">
-          <img
-            src={`${base}/images/tuner_assembly.jpg`}
-            alt="Tuner assembly"
-            style="width:100%;border-radius:0.5rem;"
+    </div>
+  </section>
+
+  <!-- Motivation -->
+  <section class="section cp-sec cp-sec-first">
+    <div class="container">
+      <h2 class="cp-h2">Why Axions?</h2>
+      <div class="cp-prose">
+        <p>
+          Axions were first proposed in the late 1970s to solve the strong CP problem: why the strong force respects charge-parity symmetry to extraordinary precision. They could fill space today as dark matter, invisible because they barely interact with light, but pulled by gravity like ordinary matter. Axions also emerge naturally from string theory, as the four-dimensional remnants of fields that live in its extra dimensions.
+        </p>
+      </div>
+
+      <figure class="cp-figure cp-card">
+        <h3 class="cp-card-title">Axion Mass and Signal Frequency</h3>
+        <picture>
+          <source
+            media="(max-width: 767px)"
+            srcset={img('calpf_axion_landscape_narrow.svg')}
+            width="376"
+            height="481"
           />
-          <figcaption style="font-size:0.85rem;color:var(--gray-600);margin-top:0.4rem;">Tunable capacitor test stand. The tunable capacitor sets the LC resonant frequency and allows the experiment to scan across a range of axion masses.</figcaption>
-        </figure>
-        <figure style="margin:0;">
           <img
-            src={`${base}/images/coax_precoating.jpg`}
-            alt="Coaxial pickup before superconducting coating"
-            style="width:100%;border-radius:0.5rem;"
+            src={img('calpf_axion_landscape.svg')}
+            width="900"
+            height="363"
+            decoding="async"
+            alt="Diagram: axion mass scale from 1 peV to 1 meV with the matching signal frequency, showing the range favored by string theory with grand unification, the heterotic range, the goal of a next-generation detector, and CAL-Pathfinder near 0.5 µeV."
           />
-          <figcaption style="font-size:0.85rem;color:var(--gray-600);margin-top:0.4rem;">Coaxial pickup before copper coating is applied.</figcaption>
-        </figure>
-        <figure style="margin:0;">
-          <img
-            src={`${base}/images/cryoamp.jpg`}
-            alt="Cryogenic SQUID amplifier chain"
-            style="width:100%;border-radius:0.5rem;"
-          />
-          <figcaption style="font-size:0.85rem;color:var(--gray-600);margin-top:0.4rem;">Cryogenic RF amplifier used as part of cold readout, further amplifies the output signal from the SQUIDs (not pictured)</figcaption>
-        </figure>
+        </picture>
+        <figcaption>
+          <a class="cp-link" href={src.bfrs2025} target="_blank" rel="noopener">String theory with grand unification</a> favors QCD axion masses of 0.01 to 10&nbsp;neV, and <a class="cp-link" href={src.bdrs2026} target="_blank" rel="noopener">heterotic string theory suggests</a> 0.5 to 0.8&nbsp;neV, the mass of the model-independent axion. CAL-Pathfinder, at 0.45 to 0.55&nbsp;&mu;eV, is a step toward a detector that could cover the mass range predicted in string theory.
+        </figcaption>
+      </figure>
+
+      <div class="cp-prose cp-prose-after">
+        <p>
+          For the axion that solves the strong CP problem, nearly everything depends on a single unknown, its mass. String theory has long pointed to <a class="cp-link" href={src.sw2006} target="_blank" rel="noopener">axion decay constants near the grand-unification scale</a>, and <a class="cp-link" href={src.bfrs2025} target="_blank" rel="noopener">recent work</a> by members of our team finds that constructions compatible with grand unification favor an axion mass between 0.01 and 10&nbsp;neV. Microwave cavity searches have so far covered masses above about 2&nbsp;&mu;eV. The cavity must be comparable in size to the axion wavelength, and below about 1&nbsp;&mu;eV that wavelength exceeds a meter. At lower masses the signal is in phase across the detector, which can be treated as an electrical circuit. This is the lumped-element regime, and it includes the masses that string theory favors. CAL-Pathfinder operates at the top of this regime: near 120&nbsp;MHz the wavelength is about 2.5&nbsp;m, a few times the size of the detector.
+        </p>
+        <p>
+          CAL-Pathfinder will demonstrate a coaxial pickup and tunable resonator inside a 9&nbsp;T solenoid and be a platform for testing SQUID amplifiers designed to operate near 120&nbsp;MHz. Near 0.5&nbsp;&mu;eV, above the string theory range, it is designed to search for axion-like particles as the dark matter with a sensitivity well beyond existing limits at these masses.
+        </p>
+        <p>
+          To detect the axions that string theory predicts we need a much larger experiment, on the scale of multiple meters, one that reaches masses near 0.5&nbsp;neV, where the <a class="cp-link" href={src.sw2006} target="_blank" rel="noopener">model-independent axion</a> of heterotic string theory is expected. CAL-Pathfinder is the next step toward it.
+        </p>
       </div>
     </div>
   </section>
 
   <hr class="divider">
 
-  <!-- Interactive diagram -->
-  <section class="section-sm">
+  <!-- Mechanism -->
+  <section class="section cp-sec">
     <div class="container">
-      <h2 style="margin-bottom:1.5rem;">Explore the Experiment</h2>
+      <h2 class="cp-h2">How <span class="cp-nb">CAL-Pathfinder</span> Works</h2>
+      <div class="cp-prose">
+        <p>
+          When a strong magnet is immersed in axion dark matter, the axion induces an <a class="cp-link" href={src.kst2016} target="_blank" rel="noopener">oscillating effective electric current</a> that traces the magnetic field lines. No electrons are flowing, but the effect is the same as if a very weak current were running along the field. In CAL-Pathfinder the field of the solenoid points along its axis, so the effective current does too, creating a real magnetic field that circles the axis and oscillates at a frequency set by the axion mass. We detect it with a coaxial structure inside the field, a design <a class="cp-link" href="https://arxiv.org/abs/2204.13781" target="_blank" rel="noopener">proposed for a larger detector</a>. The changing field between its inner and outer conductors induces an oscillating current along their walls. The pickup is part of an LC circuit matched to the frequency of interest, so the signal is resonantly enhanced, and the circuit is read out by SQUID amplifiers. Because the axion mass is unknown, the mass range is scanned by tuning the resonator and stepping through frequency, like a radio.
+        </p>
+      </div>
+
+      <figure class="cp-figure">
+        <div class="cp-mech" role="group" aria-label="Detection principle, three panels" tabindex="0">
+          {mech.map(({ file, alt }) => (
+            <img src={img(file)} width="360" height="558" loading="lazy" decoding="async" alt={alt} />
+          ))}
+        </div>
+        <figcaption>Detection principle of CAL-Pathfinder. Schematic, not to scale.<span class="cp-swipe"> Swipe for panels 2 and 3.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- Lineage -->
+  <section class="section cp-sec">
+    <div class="container">
+      <h2 class="cp-h2">From <span class="cp-nb">ABRACADABRA-10cm</span> to a Broad <span class="cp-nb">Low-Mass</span> Axion Program</h2>
+      <div class="cp-prose">
+        <p>
+          The first lumped-element search for axion dark matter was carried out in 2018 at MIT by the <a class="cp-link" href="https://abracadabra.mit.edu/" target="_blank" rel="noopener">ABRACADABRA collaboration</a>, which included members of our team. ABRACADABRA-10cm had a 1&nbsp;T toroidal magnet 12&nbsp;cm tall with a superconducting pickup loop at its center. It searched masses from <a class="cp-link" href={src.abra2019} target="_blank" rel="noopener">0.3 to 8&nbsp;neV</a>, and a <a class="cp-link" href={src.abra2021} target="_blank" rel="noopener">second run</a> set stronger limits above 0.4&nbsp;neV. It listened to all frequencies at once. CAL-Pathfinder, like its lower-mass sister experiment <a class="cp-link" href="https://physics.stanford.edu/dmradio-50-liter" target="_blank" rel="noopener">DMRadio-50L</a>, has a resonator tuned to one frequency at a time. It replaces the toroid with a 9&nbsp;T solenoid and the pickup loop with a coaxial pickup inside the field. <span class="cp-nb">ABRACADABRA-10cm</span> ran below 2&nbsp;MHz; CAL-Pathfinder will run near 120&nbsp;MHz.
+        </p>
+      </div>
+
+      <figure class="cp-figure cp-figure-lineage">
+        <picture>
+          <source
+            media="(max-width: 699px)"
+            srcset={img('calpf_lineage_program_narrow.svg')}
+            width="360"
+            height="510"
+          />
+          <img
+            src={img('calpf_lineage_program.svg')}
+            width="1052"
+            height="470"
+            loading="lazy"
+            decoding="async"
+            alt="ABRACADABRA-10cm, axion searches 2018 and 2020: a 1 tesla toroid 12 cm tall, broadband readout, below 2 MHz. It was followed by two experiments with tuned readout. CAL-Pathfinder, under construction at UC Berkeley: a 9 tesla solenoid about 50 cm tall, a tuned LC resonator, near 120 MHz. DMRadio-50L, being commissioned at Stanford: a 1 tesla toroid, a tuned LC resonator, 5 kHz to 5 MHz."
+          />
+        </picture>
+        <figcaption>ABRACADABRA-10cm and successor experiments CAL-Pathfinder and DMRadio-50L. Not to scale.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- The experiment -->
+  <section class="section cp-sec">
+    <div class="container">
+      <h2 class="cp-h2">The <span class="cp-nb">CAL-Pathfinder</span> Detector</h2>
+      <div class="cp-prose">
+        <p>
+          A 9&nbsp;T solenoidal superconducting magnet is attached to a Bluefors LD400 dilution refrigerator. An inductive, coaxial pickup hangs off the mixing chamber of the dilution fridge and resides within the bore of the magnet. Attached to the pickup is a tunable capacitor. The signal will be read out by a DC SQUID amplifier chain, of the kind analyzed in <a class="cp-link" href={src.ankel2025} target="_blank" rel="noopener">Ankel et al.</a>, that sits in a shielded box to reduce the magnet's fringe fields. The pickup, capacitor, and SQUID amplifiers are designed to operate at temperatures near 20&nbsp;mK.
+        </p>
+        <p>
+          Shreya Puranam's <a class="cp-link" href={src.puranam2026} target="_blank" rel="noopener">talk at CPAD 2026</a> describes the design and its status.
+        </p>
+      </div>
+
+      <div class="photo-grid">
+        {photos.map(({ file, alt, caption }) => (
+          <figure>
+            <img
+              src={img(`calpf_${file}_480.jpg`)}
+              srcset={`${img(`calpf_${file}_480.jpg`)} 480w, ${img(`calpf_${file}_960.jpg`)} 960w`}
+              sizes="(max-width: 640px) 46vw, 250px"
+              width="480"
+              height="640"
+              loading="lazy"
+              decoding="async"
+              alt={alt}
+            />
+            <figcaption>{caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <h3 class="cp-h3">Explore the Detector</h3>
       <div class="hotspot-layout">
 
-        <div class="hotspot-wrapper">
-          <img
-            src={`${base}/images/cal-path_placeholder.png`}
-            alt="CAL-Pathfinder experiment diagram"
-            class="hotspot-image"
-          />
+        <figure class="hotspot-figure">
+          <div class="hotspot-wrapper" role="group" aria-label="Components of CAL-Pathfinder">
+            <img
+              src={img(cutaway.file)}
+              width={cutaway.w}
+              height={cutaway.h}
+              loading="lazy"
+              decoding="async"
+              alt="Schematic cross-section of CAL-Pathfinder: a solenoid magnet surrounds the coaxial pickup, which tapers at its top into the tunable capacitor; the SQUIDs sit beside the capacitor in a low-field box above the magnet."
+              class="hotspot-image"
+            />
 
-          <div class="hotspot" style="left:65%;top:85%;" data-label="Magnet" data-img={`${base}/images/cal_magnet.png`} data-desc="CAL Pathfinder utilizes a 9 T solenoid magnet is 9T. The magnet is thermalized at 4 K.">
-            <button class="hotspot-btn" aria-label="Magnet">+</button>
-            <span class="hotspot-label">Magnet</span>
+            {parts.map((part) => (
+              <div
+                class="hotspot"
+                style={`left:${part.left}%;top:${part.top}%;`}
+                data-label={part.label}
+                data-img={part.photo ? img(part.photo) : ''}
+                data-alt={part.photoAlt ?? ''}
+                data-w={part.w ?? ''}
+                data-h={part.h ?? ''}
+                data-desc={part.desc}
+              >
+                <button type="button" class="hotspot-btn" aria-label={part.label} aria-pressed="false" aria-controls="hotspot-info">+</button>
+              </div>
+            ))}
           </div>
+          <figcaption>Cross-section of CAL-Pathfinder.</figcaption>
+        </figure>
 
-          <div class="hotspot" style="left:50%;top:68%;" data-label="Coaxial pickup" data-img={`${base}/images/coax_precoating.jpg`} data-desc="The axion signal acts as an effective current source and induces a current on the coaxial pickup. The pickup is the inductive component of the LC circuit. The pickup structure is made of copper-coated stainless steel.">
-            <button class="hotspot-btn" aria-label="Coaxial pickup">+</button>
-            <span class="hotspot-label">Coaxial pickup</span>
-          </div>
-
-          <div class="hotspot" style="left:35%;top:30%;" data-label="Cryogenic System" data-img="" data-desc="CAL-Pathfiner will be housed in a Bluefors LD400 dilution refrigerator. The targeted operating temperature for CAL-Pathfinder is 20mK.">
-            <button class="hotspot-btn" aria-label="Cryogenic System">+</button>
-            <span class="hotspot-label">Cryogenic System</span>
-          </div>
-
-          <div class="hotspot" style="left:35%;top:44%;" data-label="SQUIDs" data-img={`${base}/images/cryoamp.jpg`} data-desc="The amplifier chain consists of a first stage single DC SQUID, followed by a strongly coupled second stage SQUID array and a cryogenic follow-on RF amplifier.[cite:ankel2025] With this system, we can achieve a noise performance that is only a factor of 10-20 above the SQL (Standard Quantum Limit) at the frequencies of interest.">
-            <button class="hotspot-btn" aria-label="SQUIDs">+</button>
-            <span class="hotspot-label">SQUIDs</span>
-          </div>
-
-          <div class="hotspot" style="left:63%;top:44%;" data-label="Low-field box" data-img="" data-desc="The SQUIDs and tunable capacitor will reside in a shielded box that is designed to reduce the fringe fields from the magnet. The box will consist of a combination of shielding materials and cancellation coils to reduce the field.">
-            <button class="hotspot-btn" aria-label="Low-field box">+</button>
-            <span class="hotspot-label">Low-field box</span>
-          </div>
-
-          <div class="hotspot" style="left:54%;top:34%;" data-label="Tunable capacitor" data-img={`${base}/images/tuner_assembly.jpg`} data-desc="The tunable capacitor forms the capacitve component of the LC circuit. The capacitior is a Niobium coax. The effective length of the capacitor can be adjusted during operation to tune over different capacitance values. ">
-            <button class="hotspot-btn" aria-label="Tunable capacitor">+</button>
-            <span class="hotspot-label">Tunable capacitor</span>
-          </div>
-        </div>
-
-        <div class="hotspot-info" id="hotspot-info">
-          <p class="hotspot-info-prompt">Click a <strong>+</strong> to learn about each component.</p>
+        <div class="hotspot-info" id="hotspot-info" aria-live="polite">
+          <p class="hotspot-info-prompt">Select a <strong>+</strong> to learn about each component.</p>
+          <dl class="hotspot-fallback">
+            {parts.map((part) => (
+              <>
+                <dt>{part.label}</dt>
+                <dd>{plain(part.desc)}</dd>
+              </>
+            ))}
+          </dl>
         </div>
 
       </div>
+      <noscript>
+        <style is:inline>
+          .hotspot-btn, .hotspot-info-prompt { display: none !important; }
+          .hotspot-fallback { display: block !important; }
+        </style>
+      </noscript>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- The team -->
+  <section class="section-sm cp-sec-sm">
+    <div class="container">
+      <details class="cp-fold" open>
+        <summary><h2 class="cp-h2">The Team</h2></summary>
+      <div class="cp-prose cp-team-intro">
+        <p>
+          CAL-Pathfinder is an experiment in the DMRadio program, a global collaboration with researchers at {dmradioSites.map(({ name, href }, i) => (
+            <>{i > 0 && (i === dmradioSites.length - 1 ? ', and ' : ', ')}{href ? <a class="cp-link" href={href} target="_blank" rel="noopener">{name}</a> : name}</>
+          ))}.
+        </p>
+      </div>
+      <h3 class="cp-team-h3">UC Berkeley and Berkeley Lab Team</h3>
+      <dl class="cp-team">
+        {team.map(({ group, people }) => (
+          <div class="cp-team-row">
+            <dt>{group}</dt>
+            <dd>
+              <ul class="cp-people">
+                {people.map(([name, aff]) => (
+                  <><li><span class="cp-name">{name}</span>{aff && <span class="cp-aff"> ({aff})</span>}</li>{' '}</>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      </details>
     </div>
   </section>
 
   <hr class="divider">
 
   <!-- References -->
-  <section class="section">
+  <section class="section-sm cp-sec-sm" id="sources">
     <div class="container">
-      <h2 style="margin-bottom:1.5rem;">Sources</h2>
-      <div style="max-width:800px;">
-        <ol style="font-size:0.9rem;line-height:1.8;color:var(--gray-700);padding-left:1.5rem;">
-          {citations.map(({ html, doi, doiLabel }) => (
-            <li>
-              <span set:html={html} /> — <a href={doi} style="color:var(--blue);text-decoration:none;" target="_blank" rel="noopener">{doiLabel}</a>
+      <details class="cp-fold" id="sources-fold" open>
+        <summary><h2 class="cp-h2">Sources</h2></summary>
+      <div class="cp-prose">
+        <ol class="cp-sources">
+          {citations.map(({ key, html, href, label }) => (
+            <li id={`source-${key}`}>
+              <span set:html={html} />. <a class="cp-source-link" href={href} target="_blank" rel="noopener">{label}</a>
             </li>
           ))}
         </ol>
       </div>
+      </details>
     </div>
   </section>
 
   <!-- CTA -->
-  <section class="section-sm" style="background:var(--gray-50);border-top:1px solid var(--gray-200);">
+  <section class="section-sm cp-sec-sm cp-cta" style="background:var(--gray-50);border-top:1px solid var(--gray-200);">
     <div class="container" style="text-align:center;">
       <h3 style="margin-bottom:0.75rem;">Want to learn more?</h3>
       <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
@@ -190,14 +462,126 @@ const citations = [
 </Layout>
 
 <style>
-  /* ── Photo grid ── */
-  .three-photo-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
+  /* Two widths only: 800px for text, the full container for figures, photos and lists. */
+
+  /* ── Sections ── */
+  .cp-header { padding-bottom: 2.5rem; }
+  .cp-sec { padding: 4rem 0; }
+  .cp-sec-first { padding-top: 2.5rem; }
+  @media (max-width: 640px) {
+    .cp-header { padding: 2rem 0 1.75rem; }
+    .cp-sec { padding: 1.75rem 0; }
+    .cp-sec-first { padding-top: 1.5rem; }
+    .cp-sec-sm { padding: 1.5rem 0; }
+    .cp-h2 { margin-bottom: 1rem; }
+    .cp-h3 { margin: 1.75rem 0 1rem; }
   }
-  @media (max-width: 700px) {
-    .three-photo-grid { grid-template-columns: 1fr; }
+
+  /* ── Text ── */
+  .cp-h2 { margin-bottom: 1.25rem; text-wrap: balance; }
+  .cp-h3 { margin: 2.5rem 0 1.25rem; }
+  .cp-nb { white-space: nowrap; }
+  .cp-prose { max-width: 800px; }
+  .cp-prose p { margin-bottom: 1.25rem; text-wrap: pretty; }
+  .cp-prose p:last-child { margin-bottom: 0; }
+  .cp-prose-after { margin-top: 2rem; }
+  .cp-link {
+    color: var(--blue);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+  .cp-link:hover { text-decoration-thickness: 2px; }
+
+  /* ── Figures ── */
+  .cp-figure { margin: 2rem 0 0; }
+  .cp-figure img { width: 100%; height: auto; display: block; }
+  .cp-figure figcaption,
+  .hotspot-figure figcaption,
+  .photo-grid figcaption {
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--gray-600);
+    margin-top: 0.6rem;
+  }
+  .cp-figure figcaption { max-width: 800px; }
+  .cp-card {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+  }
+  .cp-card-title { font-size: 1.1rem; margin-bottom: 0.9rem; }
+  .cp-figure-lineage img { border-radius: var(--radius); }
+  /* Mechanism: three navy cards. Three across from 880px, two plus one from 600px, stacked below. */
+  .cp-mech { display: grid; gap: 0.75rem; grid-template-columns: 1fr; justify-items: center; }
+  .cp-mech img { width: 100%; max-width: 420px; height: auto; }
+  .cp-swipe { display: none; }
+  /* On phones the three cards sit in one row that scrolls sideways, with the next card showing. */
+  @media (max-width: 599px) {
+    .cp-mech {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: calc(100vw - 3rem);
+      justify-items: stretch;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-left: 1.5rem;
+      -webkit-overflow-scrolling: touch;
+      margin: 0 -1.5rem;
+      padding: 0 1.5rem 0.5rem;
+    }
+    .cp-mech img { scroll-snap-align: start; }
+    .cp-swipe { display: inline; }
+  }
+  @media (min-width: 600px) {
+    .cp-mech { grid-template-columns: 1fr 1fr; }
+    .cp-mech img:last-child { grid-column: 1 / -1; }
+  }
+  @media (min-width: 880px) {
+    .cp-mech { grid-template-columns: repeat(3, 1fr); }
+    .cp-mech img:last-child { grid-column: auto; }
+  }
+  /* The wide drawings do not reflow: below these widths <picture> serves the
+     stacked versions at their natural size, centered. */
+  @media (max-width: 767px) {
+    /* Small side padding so the stacked drawing is at least 304px wide on a 360px screen. */
+    .cp-card { padding: 0.9rem 0.125rem; }
+    .cp-card-title, .cp-card figcaption { padding: 0 0.75rem; }
+    .cp-card img { max-width: 460px; margin: 0 auto; }
+  }
+  @media (max-width: 699px) {
+    .cp-figure-lineage img { max-width: 420px; margin: 0 auto; }
+  }
+  @media (max-width: 640px) {
+    .cp-figure { margin-top: 1.25rem; }
+    .cp-prose-after { margin-top: 1.25rem; }
+    .cp-prose p { font-size: 0.95rem; line-height: 1.6; margin-bottom: 1rem; }
+  }
+  @media (min-width: 768px) and (max-width: 900px) {
+    .cp-card { padding: 1rem 0.5rem; }
+    .cp-card-title, .cp-card figcaption { padding: 0 0.75rem; }
+  }
+
+  /* ── Photo grid ── */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+  .photo-grid figure { margin: 0; min-width: 0; }
+  .photo-grid img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 0.5rem;
+  }
+  .photo-grid figcaption { margin-top: 0.4rem; }
+  @media (max-width: 640px) {
+    .photo-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-top: 1.25rem; }
+    .photo-grid img { aspect-ratio: 4 / 5; }
   }
 
   /* ── Hotspot diagram ── */
@@ -206,11 +590,15 @@ const citations = [
     gap: 2rem;
     align-items: flex-start;
   }
+  .hotspot-figure {
+    margin: 0;
+    width: 100%;
+    max-width: 440px;
+    flex-shrink: 0;
+  }
   .hotspot-wrapper {
     position: relative;
     width: 100%;
-    max-width: 500px;
-    flex-shrink: 0;
   }
   .hotspot-image {
     width: 100%;
@@ -229,92 +617,226 @@ const citations = [
     border: 2px solid rgba(255,255,255,0.9);
     background: rgba(0,50,98,0.82);
     color: #fff;
+    font-family: var(--font);
     font-size: 1.1rem;
     font-weight: 700;
     line-height: 1;
+    padding: 0;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.15s, transform 0.15s;
+    transition: background 0.15s, color 0.15s, transform 0.15s;
     position: relative;
     z-index: 1;
   }
-  .hotspot-btn:hover,
-  .hotspot-btn:focus { background: var(--blue); transform: scale(1.18); outline: none; }
-  .hotspot.active .hotspot-btn { background: var(--blue); }
-  .hotspot-label {
-    position: absolute;
-    bottom: calc(100% + 8px);
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--gray-900);
-    color: #fff;
-    padding: 0.3rem 0.7rem;
-    border-radius: 5px;
-    font-size: 0.8rem;
-    font-weight: 500;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.15s;
-    z-index: 10;
-  }
-  .hotspot-label::after {
+  /* Larger tap target without changing the drawn size */
+  .hotspot-btn::before {
     content: '';
     position: absolute;
-    top: 100%; left: 50%;
-    transform: translateX(-50%);
-    border: 5px solid transparent;
-    border-top-color: var(--gray-900);
+    inset: -6px;
+    border-radius: 50%;
   }
-  .hotspot:hover .hotspot-label,
-  .hotspot-btn:focus + .hotspot-label { opacity: 1; }
+  .hotspot-btn:hover,
+  .hotspot-btn:focus-visible { background: var(--gold); color: var(--blue); transform: scale(1.18); }
+  .hotspot-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .hotspot.active .hotspot-btn { background: var(--gold); color: var(--blue); }
+  @media (prefers-reduced-motion: reduce) {
+    .hotspot-btn { transition: none; }
+    .hotspot-btn:hover,
+    .hotspot-btn:focus-visible { transform: none; }
+  }
+
   /* ── Info panel ── */
   .hotspot-info {
     flex: 1;
+    position: sticky;
+    top: calc(var(--nav-h) + 1.5rem);
     border: 1px solid var(--gray-200);
     border-radius: var(--radius);
     padding: 1.5rem;
+    background: var(--white);
+  }
+  /* Idle state: the prompt, centered. */
+  .hotspot-info:has(.hotspot-info-prompt) {
     min-height: 180px;
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
-  .hotspot-info-prompt {
-    color: var(--gray-400);
+  /* Without JavaScript the six descriptions are shown instead (see <noscript>). */
+  .hotspot-fallback { display: none; }
+  .hotspot-fallback dt { font-weight: 600; color: var(--blue); margin-top: 0.9rem; }
+  .hotspot-fallback dt:first-child { margin-top: 0; }
+  .hotspot-fallback dd { font-size: 0.9rem; line-height: 1.6; color: var(--gray-600); }
+  /* The panel's content is written by the script below, so the rules for it are global. */
+  :global(#hotspot-info .hotspot-info-prompt) {
+    color: var(--gray-500);
     font-size: 0.9rem;
     text-align: center;
   }
-  .hotspot-info h3 {
+  :global(#hotspot-info:has(.hotspot-info-prompt)) {
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  :global(#hotspot-info h4) {
     color: var(--blue);
+    font-size: 1.25rem;
+    line-height: 1.3;
     margin-bottom: 0.75rem;
   }
-  .hotspot-info-img {
-    width: 100%;
+  :global(#hotspot-info .hotspot-info-img) {
+    width: 200px;
     height: auto;
     border-radius: var(--radius);
-    margin-top: 1rem;
   }
+  :global(#hotspot-info sup a) { color: var(--blue); text-decoration: underline; }
+  @media (min-width: 821px) {
+    :global(#hotspot-info:has(.hotspot-info-img)) {
+      display: grid;
+      grid-template-columns: 1fr 200px;
+      grid-template-rows: auto 1fr;
+      column-gap: 1.5rem;
+      align-items: start;
+    }
+    :global(#hotspot-info h4),
+    :global(#hotspot-info h4 ~ p) { grid-column: 1; }
+    :global(#hotspot-info .hotspot-info-img) { grid-column: 2; grid-row: 1 / span 2; }
+  }
+  @media (max-width: 820px) {
+    .hotspot-layout { flex-direction: column; align-items: stretch; }
+    .hotspot-figure { margin: 0 auto; }
+    /* An open panel stays at the bottom of the screen while the drawing is in view. */
+    .hotspot-info {
+      flex: none;
+      top: auto;
+      bottom: 0.75rem;
+      z-index: 5;
+      padding: 0.9rem 1rem;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.14);
+      max-height: 46vh;
+      overflow: auto;
+    }
+    :global(#hotspot-info:has(.hotspot-info-prompt)) {
+      position: static;
+      box-shadow: none;
+      min-height: 0;
+      max-height: none;
+      padding: 1.25rem 1rem;
+    }
+    :global(#hotspot-info h4) { font-size: 1.05rem; margin-bottom: 0.35rem; }
+    :global(#hotspot-info h4 ~ p) { font-size: 0.9rem; line-height: 1.5; }
+    :global(#hotspot-info .hotspot-info-img) {
+      float: right;
+      width: 84px;
+      height: 112px;
+      object-fit: cover;
+      margin: 0 0 0.5rem 0.75rem;
+    }
+  }
+
+  /* ── Folding lists (closed on phones by the script; always open without it) ── */
+  .cp-fold > summary { list-style: none; }
+  .cp-fold > summary::-webkit-details-marker { display: none; }
+  .cp-fold > summary h2 { display: inline-block; }
+  @media (min-width: 641px) {
+    .cp-fold > summary { pointer-events: none; }
+  }
+  @media (max-width: 640px) {
+    .cp-fold > summary { cursor: pointer; display: flex; align-items: baseline; justify-content: space-between; }
+    .cp-fold > summary::after { content: '+'; font-size: 1.5rem; font-weight: 600; color: var(--blue); }
+    .cp-fold[open] > summary::after { content: '\2212'; }
+    .cp-fold:not([open]) > summary h2 { margin-bottom: 0; }
+    .cp-fold:not([open]) + .cp-prose { margin-top: 1rem; }
+  }
+
+  /* ── Team ── */
+  .cp-team-intro { margin-bottom: 1.75rem; }
+  .cp-team-h3 { font-size: 1.1rem; margin-bottom: 0.75rem; }
+  .cp-team-row {
+    display: grid;
+    grid-template-columns: 13rem 1fr;
+    gap: 0.25rem 1.5rem;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--gray-200);
+  }
+  .cp-team-row:last-child { border-bottom: 1px solid var(--gray-200); }
+  .cp-team dt { font-size: 0.9rem; font-weight: 600; color: var(--gray-900); line-height: 1.6; }
+  .cp-team dd { font-size: 0.9rem; line-height: 1.6; }
+  .cp-people { list-style: none; }
+  .cp-people li { display: inline; }
+  .cp-people li + li::before { content: '\00B7'; color: var(--gray-400); margin: 0 0.4em 0 0.15em; }
+  .cp-name { color: var(--gray-900); white-space: nowrap; }
+  .cp-aff { color: var(--gray-500); }
   @media (max-width: 700px) {
-    .hotspot-layout { flex-direction: column; }
-    .hotspot-wrapper { max-width: 100%; }
+    .cp-team-row { grid-template-columns: 1fr; }
+  }
+
+  /* ── Sources ── */
+  .cp-sources {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--gray-600);
+    padding-left: 1.5rem;
+  }
+  .cp-sources li { margin-bottom: 0.5rem; scroll-margin-top: calc(var(--nav-h) + 1rem); overflow-wrap: anywhere; }
+  .cp-sources li:last-child { margin-bottom: 0; }
+  .cp-source-link { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+  @media (max-width: 640px) {
+    .cp-sources { font-size: 0.8rem; line-height: 1.5; }
+    .cp-team dt, .cp-team dd { font-size: 0.85rem; }
+  }
+
+  /* ── Print ── */
+  @media print {
+    :global(.site-header),
+    .hotspot-info,
+    .hotspot-btn,
+    .cp-cta { display: none; }
+    .cp-fold > summary::after { content: none; }
+    figure,
+    .cp-team-row,
+    .cp-sources li { break-inside: avoid; }
+    .photo-grid { grid-template-columns: repeat(4, 1fr); }
   }
 </style>
 
-<script define:vars={{ citations }}>
+<script define:vars={{ citeKeys }}>
   // Build key → 1-based index map from the frontmatter citations array
-  const citeMap = Object.fromEntries(citations.map((c, i) => [c.key, i + 1]));
+  const citeMap = Object.fromEntries(citeKeys.map((key, i) => [key, i + 1]));
 
   function renderDesc(desc) {
     return desc.replace(/\[cite:([^\]]+)\]/g, (_, key) => {
       const n = citeMap[key];
-      return n != null ? `<sup>${n}</sup>` : '';
+      return n != null ? `<sup><a href="#source-${key}" aria-label="Source ${n}">${n}</a></sup>` : '';
     });
   }
 
-  const PROMPT = '<p class="hotspot-info-prompt">Click a <strong>+</strong> to learn about each component.</p>';
+  // Team and Sources fold on phones.
+  const folds = document.querySelectorAll('.cp-fold');
+  // Above 640px the headings can't be clicked, so the lists must reopen if the window widens.
+  const narrow = window.matchMedia('(max-width: 640px)');
+  if (narrow.matches) folds.forEach(d => { d.open = false; });
+  narrow.addEventListener('change', e => { if (!e.matches) folds.forEach(d => { d.open = true; }); });
+  window.addEventListener('beforeprint', () => folds.forEach(d => { d.open = true; }));
+  function openSources() {
+    if (location.hash.startsWith('#source')) document.getElementById('sources-fold').open = true;
+  }
+  window.addEventListener('hashchange', openSources);
+  openSources();
+
+  const PROMPT = '<p class="hotspot-info-prompt">Select a <strong>+</strong> to learn about each component.</p>';
   const info = document.getElementById('hotspot-info');
+  const hotspots = document.querySelectorAll('.hotspot');
+
+  function reset() {
+    hotspots.forEach(h => {
+      h.classList.remove('active');
+      h.querySelector('.hotspot-btn').setAttribute('aria-pressed', 'false');
+    });
+  }
 
   document.querySelectorAll('.hotspot-btn').forEach(btn => {
     btn.addEventListener('click', e => {
@@ -322,24 +844,31 @@ const citations = [
       const hotspot = btn.closest('.hotspot');
       const isActive = hotspot.classList.contains('active');
 
-      document.querySelectorAll('.hotspot').forEach(h => h.classList.remove('active'));
+      reset();
 
       if (isActive) {
         info.innerHTML = PROMPT;
       } else {
         hotspot.classList.add('active');
-        const label = hotspot.dataset.label;
+        btn.setAttribute('aria-pressed', 'true');
+        const { label, img, alt, w, h } = hotspot.dataset;
         const desc = renderDesc(hotspot.dataset.desc);
-        const img = hotspot.dataset.img;
-        const imgHtml = img ? `<img src="${img}" alt="${label}" class="hotspot-info-img" />` : '';
-        info.innerHTML = `<h3>${label}</h3><p>${desc}</p>${imgHtml}`;
+        const imgHtml = img ? `<img src="${img}" alt="${alt || label}" width="${w}" height="${h}" class="hotspot-info-img" />` : '';
+        info.innerHTML = `<h4>${label}</h4>${imgHtml}<p>${desc}</p>`;
       }
     });
   });
 
   document.addEventListener('click', e => {
-    if (!e.target.closest('.hotspot')) {
-      document.querySelectorAll('.hotspot').forEach(h => h.classList.remove('active'));
+    if (!e.target.closest('.hotspot') && !e.target.closest('#hotspot-info')) {
+      reset();
+      info.innerHTML = PROMPT;
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.querySelector('.hotspot.active')) {
+      reset();
       info.innerHTML = PROMPT;
     }
   });
