@@ -160,10 +160,11 @@ const team = [
   {
     group: 'Faculty',
     people: [
-      ['Chiara Salemi', 'Physics, UC Berkeley'],
-      ['Karl van Bibber', 'Nuclear Engineering, UC Berkeley'],
-      ['John Clarke', 'Physics, UC Berkeley'],
-      ['Ben Safdi', 'Physics, UC Berkeley'],
+      // [name, affiliation, department profile]
+      ['Chiara Salemi', 'Physics, UC Berkeley', 'https://physics.berkeley.edu/people/chiara-salemi'],
+      ['Karl van Bibber', 'Nuclear Engineering, UC Berkeley', 'https://nuc.berkeley.edu/people/karl-van-bibber/'],
+      ['John Clarke', 'Physics, UC Berkeley', 'https://physics.berkeley.edu/people/faculty/john-clarke'],
+      ['Ben Safdi', 'Physics, UC Berkeley', 'https://physics.berkeley.edu/people/faculty/benjamin-safdi'],
     ],
   },
   {
@@ -423,14 +424,15 @@ const team = [
             <dt>{group}</dt>
             <dd>
               <ul class="cp-people">
-                {people.map(([name, aff]) => (
-                  <><li><span class="cp-name">{name}</span>{aff && <span class="cp-aff"> ({aff})</span>}</li>{' '}</>
+                {people.map(([name, aff, href]) => (
+                  <><li><span class="cp-name">{href ? <a class="cp-link" href={href} target="_blank" rel="noopener">{name}</a> : name}</span>{aff && <span class="cp-aff"> ({aff})</span>}</li>{' '}</>
                 ))}
               </ul>
             </dd>
           </div>
         ))}
       </dl>
+      <p class="cp-team-contact"><strong>For more information, contact <a class="cp-link" href="mailto:salemi@berkeley.edu">Chiara Salemi</a>.</strong></p>
       </details>
     </div>
   </section>
@@ -761,6 +763,7 @@ const team = [
   /* ── Team ── */
   .cp-team-intro { margin-bottom: 1.75rem; }
   .cp-team-h3 { font-size: 1.1rem; margin-bottom: 0.75rem; }
+  .cp-team-contact { margin-top: 1.5rem; font-size: 0.95rem; color: var(--gray-900); }
   .cp-team-row {
     display: grid;
     grid-template-columns: 13rem 1fr;
