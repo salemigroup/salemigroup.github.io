@@ -25,10 +25,15 @@ function isActive(path: string) {
   return pathname.startsWith(base + path) && path !== '/';
 }
 
-const researchDropdown = [
+type NavItem = { label: string; href: string; children?: NavItem[] };
+
+// Items with `children` open a flyout submenu on desktop and indent further on phones.
+const researchDropdown: NavItem[] = [
   { label: 'Dark Matter & Axions',       href: '/research/dark-matter/' },
   { label: 'Gravitational Waves',        href: '/research/gravitational-waves/' },
-  { label: 'Lumped-Element Detectors',   href: '/research/lumped-element-detectors/' },
+  { label: 'Lumped-Element Detectors',   href: '/research/lumped-element-detectors/', children: [
+    { label: 'CAL-Pathfinder', href: '/research/lumped-element-detectors/cal-pathfinder/' },
+  ] },
   { label: 'Quantum Sensing',            href: '/research/quantum-sensing/' },
   { label: 'Non-Proliferation',          href: '/research/non-proliferation/' },
 ];
@@ -91,10 +96,21 @@ const nav = [
               {dropdown && (
                 <ul class="dropdown-menu">
                   {dropdown.map((item) => (
-                    <li>
+                    <li class:list={[{ 'has-submenu': item.children }]}>
                       <a href={`${base}${item.href}`} class:list={[{ active: isActive(item.href) }]}>
-                        {item.label}
+                        {item.label}{item.children && <span class="submenu-arrow" aria-hidden="true">▸</span>}
                       </a>
+                      {item.children && (
+                        <ul class="submenu">
+                          {item.children.map((child) => (
+                            <li>
+                              <a href={`${base}${child.href}`} class:list={[{ active: isActive(child.href) }]}>
+                                {child.label}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -115,7 +131,12 @@ const nav = [
           <>
             <a href={`${base}${href}`} class:list={[{ cta }]}>{label}</a>
             {dropdown && dropdown.filter((item) => item.href !== href).map((item) => (
-              <a href={`${base}${item.href}`} class="mobile-sub">{item.label}</a>
+              <>
+                <a href={`${base}${item.href}`} class="mobile-sub">{item.label}</a>
+                {item.children?.map((child) => (
+                  <a href={`${base}${child.href}`} class="mobile-sub mobile-sub2">{child.label}</a>
+                ))}
+              </>
             ))}
           </>
         ))}
