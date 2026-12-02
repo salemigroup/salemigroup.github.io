@@ -31,6 +31,12 @@ const citations = [
     label: 'arXiv:1602.01086',
   },
   {
+    key: 'dmrm3',
+    html: 'L. Brouwer et al. (DMRadio Collaboration), "Projected sensitivity of DMRadio-m<sup>3</sup>: A search for the QCD axion below 1&nbsp;&mu;eV," <em>Phys. Rev. D</em> <strong>106</strong>, 103008 (2022)',
+    href: 'https://arxiv.org/abs/2204.13781',
+    label: 'arXiv:2204.13781',
+  },
+  {
     key: 'abra2019',
     html: 'J. L. Ouellet et al., "First Results from ABRACADABRA-10 cm: A Search for Sub-&mu;eV Axion Dark Matter," <em>Phys. Rev. Lett.</em> <strong>122</strong>, 121802 (2019)',
     href: 'https://arxiv.org/abs/1810.12257',
@@ -115,7 +121,7 @@ const parts = [
   },
   {
     label: 'SQUIDs', left: 66.8, top: 29.3,
-    desc: 'The amplifier chain follows the design of Ankel et al.[cite:ankel2025]: a first-stage single DC SQUID, a strongly coupled second-stage SQUID array, and a cryogenic follow-on RF amplifier.',
+    desc: 'The amplifier chain follows the design of Ankel et al.[cite:ankel2025]: a first-stage single DC SQUID, a second-stage SQUID array, and a cryogenic follow-on RF amplifier.',
   },
   {
     label: 'Low-field box', left: 66.8, top: 37.5,
@@ -239,7 +245,7 @@ const team = [
 
       <div class="cp-prose cp-prose-after">
         <p>
-          For the axion that solves the strong CP problem, nearly everything depends on a single unknown, its mass. String theory has long pointed to <a class="cp-link" href={src.sw2006} target="_blank" rel="noopener">axion decay constants near the grand-unification scale</a>, and <a class="cp-link" href={src.bfrs2025} target="_blank" rel="noopener">recent work</a> by members of our team finds that constructions compatible with grand unification favor an axion mass between 0.01 and 10&nbsp;neV. Microwave cavity searches have so far covered masses above about 2&nbsp;&mu;eV. The cavity must be comparable in size to the axion wavelength, and below about 1&nbsp;&mu;eV that wavelength exceeds a meter. At lower masses the signal is in phase across the detector, which can be treated as an electrical circuit. This is the lumped-element regime, and it includes the masses that string theory favors. CAL-Pathfinder operates at the top of this regime: near 120&nbsp;MHz the wavelength is about 2.5&nbsp;m, a few times the size of the detector.
+          For the axion that solves the strong CP problem, nearly everything depends on a single unknown, its mass. String theory has long pointed to <a class="cp-link" href={src.sw2006} target="_blank" rel="noopener">axion decay constants near the grand-unification scale</a>, and <a class="cp-link" href={src.bfrs2025} target="_blank" rel="noopener">recent work</a> by members of our team finds that constructions compatible with grand unification favor an axion mass between 0.01 and 10&nbsp;neV. Microwave cavity searches have so far covered masses above about 2&nbsp;&mu;eV. The cavity must be comparable in size to the axion's Compton wavelength, and below about 1&nbsp;&mu;eV that wavelength exceeds a meter. At lower masses the detector is much smaller than this wavelength, so it can be treated as an electrical circuit. This is the lumped-element regime, and it includes the masses that string theory favors. CAL-Pathfinder operates at the top of this regime: near 120&nbsp;MHz the wavelength is about 2.5&nbsp;m, a few times the size of the detector.
         </p>
         <p>
           CAL-Pathfinder will demonstrate a coaxial pickup and tunable resonator inside a 9&nbsp;T solenoid and be a platform for testing SQUID amplifiers designed to operate near 120&nbsp;MHz. Near 0.5&nbsp;&mu;eV, above the string theory range, it is designed to search for axion-like particles as the dark matter with a sensitivity well beyond existing limits at these masses.
@@ -259,7 +265,7 @@ const team = [
       <h2 class="cp-h2">How <span class="cp-nb">CAL-Pathfinder</span> Works</h2>
       <div class="cp-prose">
         <p>
-          When a strong magnet is immersed in axion dark matter, the axion induces an <a class="cp-link" href={src.kst2016} target="_blank" rel="noopener">oscillating effective electric current</a> that traces the magnetic field lines. No electrons are flowing, but the effect is the same as if a very weak current were running along the field. In CAL-Pathfinder the field of the solenoid points along its axis, so the effective current does too, creating a real magnetic field that circles the axis and oscillates at a frequency set by the axion mass. We detect it with a coaxial structure inside the field, a design <a class="cp-link" href="https://arxiv.org/abs/2204.13781" target="_blank" rel="noopener">proposed for a larger detector</a>. The changing field between its inner and outer conductors induces an oscillating current along their walls. The pickup is part of an LC circuit matched to the frequency of interest, so the signal is resonantly enhanced, and the circuit is read out by SQUID amplifiers. Because the axion mass is unknown, the mass range is scanned by tuning the resonator and stepping through frequency, like a radio.
+          When a strong magnet is immersed in axion dark matter, the axion induces an <a class="cp-link" href={src.kst2016} target="_blank" rel="noopener">oscillating effective electric current</a> that traces the magnetic field lines. No electrons are flowing, but the effect is the same as if a very weak current were running along the field. In CAL-Pathfinder the field of the solenoid points along its axis, so the effective current does too, creating a real magnetic field that circles the axis and oscillates at a frequency set by the axion mass. We detect it with a coaxial structure inside the field, a design <a class="cp-link" href={src.dmrm3} target="_blank" rel="noopener">proposed for a larger detector</a>. The changing field between its inner and outer conductors induces an oscillating current along their walls. The pickup is part of an LC circuit matched to the frequency of interest, so the signal is resonantly enhanced, and the circuit is read out by SQUID amplifiers. Because the axion mass is unknown, the mass range is scanned by tuning the resonator and stepping through frequency, like a radio.
         </p>
       </div>
 
@@ -282,7 +288,7 @@ const team = [
       <h2 class="cp-h2">From <span class="cp-nb">ABRACADABRA-10cm</span> to a Broad <span class="cp-nb">Low-Mass</span> Axion Program</h2>
       <div class="cp-prose">
         <p>
-          The first lumped-element search for axion dark matter was carried out in 2018 at MIT by the <a class="cp-link" href="https://abracadabra.mit.edu/" target="_blank" rel="noopener">ABRACADABRA collaboration</a>, which included members of our team. ABRACADABRA-10cm had a 1&nbsp;T toroidal magnet 12&nbsp;cm tall with a superconducting pickup loop at its center. It searched masses from <a class="cp-link" href={src.abra2019} target="_blank" rel="noopener">0.3 to 8&nbsp;neV</a>, and a <a class="cp-link" href={src.abra2021} target="_blank" rel="noopener">second run</a> set stronger limits above 0.4&nbsp;neV. It listened to all frequencies at once. CAL-Pathfinder, like its lower-mass sister experiment <a class="cp-link" href="https://physics.stanford.edu/dmradio-50-liter" target="_blank" rel="noopener">DMRadio-50L</a>, has a resonator tuned to one frequency at a time. It replaces the toroid with a 9&nbsp;T solenoid and the pickup loop with a coaxial pickup inside the field. <span class="cp-nb">ABRACADABRA-10cm</span> ran below 2&nbsp;MHz; CAL-Pathfinder will run near 120&nbsp;MHz.
+          The first lumped-element search for axion dark matter was carried out in 2018 at MIT by the <a class="cp-link" href="https://abracadabra.mit.edu/" target="_blank" rel="noopener">ABRACADABRA collaboration</a>, which included members of our team. ABRACADABRA-10cm had a 1&nbsp;T toroidal magnet 12&nbsp;cm tall with a superconducting pickup at its center. It searched masses from <a class="cp-link" href={src.abra2019} target="_blank" rel="noopener">0.3 to 8&nbsp;neV</a>, and a <a class="cp-link" href={src.abra2021} target="_blank" rel="noopener">second search</a>, in 2020, set stronger limits above 0.4&nbsp;neV. It listened to all frequencies at once. CAL-Pathfinder, like its lower-mass sister experiment <a class="cp-link" href="https://physics.stanford.edu/dmradio-50-liter" target="_blank" rel="noopener">DMRadio-50L</a>, has a resonator tuned to one frequency at a time. It replaces the toroid with a 9&nbsp;T solenoid and the central pickup with a coaxial pickup inside the field. <span class="cp-nb">ABRACADABRA-10cm</span> ran below 2&nbsp;MHz; CAL-Pathfinder will run near 120&nbsp;MHz.
         </p>
       </div>
 

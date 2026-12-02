@@ -77,12 +77,12 @@
 <line x1="164" y1="306.2" x2="178" y2="306.2" stroke="#003262" stroke-width="2.2" stroke-linecap="round"/>
 <line x1="164" y1="311.8" x2="178" y2="311.8" stroke="#003262" stroke-width="2.2" stroke-linecap="round"/>
 <text x="188" y="312" font-size="16" font-weight="600" fill="#111827">Lumped-element LC detectors</text>
-<text x="188" y="333" font-size="13.5" font-weight="400" fill="#4b5563">The axion wavelength is longer than the detector.</text>
+<text x="188" y="333" font-size="13.5" font-weight="400" fill="#4b5563">The Compton wavelength is longer than the detector.</text>
 <path d="M566 296.2 a15 4.2 0 0 1 30 0 a15 4.2 0 0 1 -30 0 V319.8 a15 4.2 0 0 0 30 0 V296.2" fill="none" stroke="#4b5563" stroke-width="1.6" stroke-linejoin="round"/>
 <path d="M570 311.36 Q575.5 300.96 581 311.36 T592 311.36" fill="none" stroke="#4b5563" stroke-width="1.4" stroke-linecap="round"/>
 <text x="610" y="312" font-size="16" font-weight="600" fill="#111827">Microwave cavities</text>
 <text x="610" y="333" font-size="13.5" font-weight="400" fill="#4b5563">The cavity is comparable in</text>
-<text x="610" y="351" font-size="13.5" font-weight="400" fill="#4b5563">size to the axion wavelength.</text>
+<text x="610" y="351" font-size="13.5" font-weight="400" fill="#4b5563">size to the Compton wavelength.</text>
 
 <!-- CAL-Pathfinder window: 0.45 to 0.55 micro-eV, drawn at its true width on this axis -->
 <rect x="602.13" y="61" width="7.34" height="217" fill="#003262" rx="1.5"/>
