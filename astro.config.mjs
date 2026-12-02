@@ -1,10 +1,10 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// Change `base` to '/' if deploying to a custom domain.
-// With this config, local dev runs at: http://localhost:4321/salemigroup/
+// Served from the root of https://salemigroup.github.io/ (the repo is salemigroup.github.io).
+// Local dev runs at: http://localhost:4321/
 export default defineConfig({
-  site: 'https://salemigroup.github.io/salemigroup',
-  base: '/salemigroup',
+  site: 'https://salemigroup.github.io',
+  base: '/',
   output: 'static',
 });
